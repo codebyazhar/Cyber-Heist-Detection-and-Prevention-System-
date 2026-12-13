@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Heist | Banking Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">C</div>
+            <div>
+                <h2>CYBER HEIST</h2>
+                <span>SECURE BANKING</span>
+            </div>
+        </div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav>
+            <a href="#overview" class="nav-link active">▦ &nbsp; Overview</a>
+            <a href="#accounts" class="nav-link">▣ &nbsp; Bank Accounts</a>
+            <a href="#send-money" class="nav-link">⇄ &nbsp; Send Money</a>
+            <a href="#transactions" class="nav-link">▤ &nbsp; Transactions</a>
+            <a href="#security" class="nav-link">⬡ &nbsp; Security Center</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="security-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>System Protected</strong>
+                    <small>Fraud monitoring enabled</small>
+                </div>
+            </div>
+            <p>Cyber Heist Project<br>BSCS Semester Project</p>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Header -->
+        <header class="topbar">
+            <div>
+                <p class="welcome">WELCOME BACK</p>
+                <h1>Banking Dashboard</h1>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>Demo User</strong>
+                    <small>Bank Account Holder</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Overview -->
+        <section id="overview">
+            <div class="section-heading">
+                <div>
+                    <h2>Overview</h2>
+                    <p>Your simulated banking activity at a glance.</p>
+                </div>
+                <span class="demo-label">DEMO ENVIRONMENT</span>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card balance-card">
+                    <span class="stat-icon">◈</span>
+                    <p>Total Bank Balance</p>
+                    <h2>PKR {{ "{:,.2f}".format(total_balance|default(0)) }}</h2>
+                    <small>Combined balance of all demo accounts</small>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-icon blue">⇄</span>
+                    <p>Total Transfers</p>
+                    <h2>{{ total_transactions|default(0) }}</h2>
+                    <small>Bank transfer attempts</small>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-icon green">✓</span>
+                    <p>Successful Transfers</p>
+                    <h2>{{ successful_count|default(0) }}</h2>
+                    <small>Transactions allowed</small>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-icon red">⚠</span>
+                    <p>Blocked Transfers</p>
+                    <h2>{{ blocked_count|default(0) }}</h2>
+                    <small>Suspicious attempts blocked</small>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Bank Accounts -->
+        <section id="accounts" class="content-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Demo Bank Accounts</h2>
+                    <p>Available accounts and their current balances.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Account ID</th>
+                                <th>Account Holder</th>
+                                <th>Available Balance</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for account in accounts|default([]) %}
+                            <tr>
+                                <td>{{ account.account_id }}</td>
+                                <td>{{ account.account_holder }}</td>
+                                <td>PKR {{ "{:,.2f}".format(account.balance) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3">No bank accounts found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Send Money -->
+        <section id="send-money" class="content-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Send Money</h2>
+                    <p>Transfer money between simulated bank accounts.</p>
+                </div>
+            </div>
+
+            <div class="panel transfer-panel">
+                <div class="panel-title">
+                    <h3>New Transaction</h3>
+                    <span class="active-label">Fraud Checking Enabled</span>
+                </div>
+
+                <form action="{{ url_for('send_money') }}" method="POST">
+
+                    <div class="form-grid">
+
+                        <div class="field">
+                            <label for="sender_account">Sender Account</label>
+                            <select name="sender_account" id="sender_account" required>
+                                <option value="">Select sender account</option>
+                                {% for account in accounts|default([]) %}
+                                <option value="{{ account.account_id }}">
+                                    {{ account.account_id }} - {{ account.account_holder }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="receiver_account">Receiver Account</label>
+                            <select name="receiver_account" id="receiver_account" required>
+                                <option value="">Select receiver account</option>
+                                {% for account in accounts|default([]) %}
+                                <option value="{{ account.account_id }}">
+                                    {{ account.account_id }} - {{ account.account_holder }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="field full-width">
+                            <label for="amount">Amount (PKR)</label>
+                            <input
+                                type="number"
+                                name="amount"
+                                id="amount"
+                                min="1"
+                                step="0.01"
+                                placeholder="Enter transfer amount"
+                                required
+                            >
+                        </div>
+
+                        <div class="field full-width">
+                            <label for="location">Transaction Location</label>
+                            <input
+                                type="text"
+                                name="location"
+                                id="location"
+                                placeholder="e.g. Lahore, Islamabad, Karachi"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="send-button">
+                        Check & Transfer Money →
+                    </button>
+                </form>
+
+                <p class="form-note">
+                    Every transaction is checked by the fraud detection engine
+                    using transaction amount, location and timestamp.
+                </p>
+            </div>
+        </section>
+
+        <!-- Recent Transactions -->
+        <section id="transactions" class="content-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Recent Transactions</h2>
+                    <p>Monitor banking transfers and security decisions.</p>
+                </div>
+                <span class="demo-label">LATEST ACTIVITY</span>
+            </div>
+
+            <div class="panel transactions-panel">
+
+                <div class="transactions-header">
+                    <div>
+                        <h3>Transaction History</h3>
+                        <p>Showing your 10 most recent transfer attempts</p>
+                    </div>
+
+                    <span class="transaction-count">
+                        {{ transfers|length }} Records
+                    </span>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="transactions-table">
+
+                        <thead>
+                            <tr>
+                                <th>TRANSACTION</th>
+                                <th>SENDER</th>
+                                <th>RECEIVER</th>
+                                <th>AMOUNT</th>
+                                <th>LOCATION</th>
+                                <th>RISK SCORE</th>
+                                <th>STATUS</th>
+                                <th>DATE & TIME</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for transfer in transfers %}
+                            <tr>
+                                <td>
+                                    <strong class="transaction-id">
+                                        #{{ transfer.transfer_id }}
+                                    </strong>
+                                </td>
+
+                                <td>{{ transfer.sender_account }}</td>
+
+                                <td>{{ transfer.receiver_account }}</td>
+
+                                <td>
+                                    <strong>
+                                        PKR {{ "{:,.2f}".format(transfer.amount) }}
+                                    </strong>
+                                </td>
+
+                                <td>{{ transfer.location or "N/A" }}</td>
+
+                                <td>
+                                    <span class="risk-score">
+                                        {{ transfer.risk_score }}/100
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if transfer.status == "Successful" %}
+                                        <span class="status-label successful">
+                                            ✓ Successful
+                                        </span>
+                                    {% else %}
+                                        <span class="status-label blocked">
+                                            ⚠ Blocked
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td class="transaction-date">
+                                    {{ transfer.transfer_time }}
+                                </td>
+                            </tr>
+
+                            {% else %}
+                            <tr>
+                                <td colspan="8">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">▤</div>
+                                        <h3>No transactions yet</h3>
+                                        <p>Your banking activity will appear here.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Security Center -->
+        <section id="security" class="content-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Security Center</h2>
+                    <p>Fraud detection and transaction protection.</p>
+                </div>
+            </div>
+
+            <div class="security-grid">
+
+                <div class="panel security-panel">
+                    <span class="security-icon">⬡</span>
+                    <h3>Fraud Detection Engine</h3>
+                    <p>
+                        Monitoring unusual amounts, location changes
+                        and rapid transaction patterns.
+                    </p>
+                    <span class="active-label">● Engine Available</span>
+                </div>
+
+                <div class="panel security-panel">
+                    <span class="security-icon warning-icon">⚠</span>
+                    <h3>Blocked Attempts</h3>
+                    <h2>{{ blocked_count|default(0) }}</h2>
+                    <p>Suspicious demo bank transfers prevented.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            Cyber Heist Detection and Prevention System · Academic Demo
+        </footer>
+
+    </main>
+</div>
+</body>
+</html>
